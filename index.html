@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#07080b" />
+    <title>Porsche 911 GT3 RS (992) — UE5-Style WebGL Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
+          "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="viewport"></canvas>
+
+      <!-- Top-left UE5-style viewport header -->
+      <header class="hud-header">
+        <div class="brand-lockup">
+          <div class="brand-eyebrow">
+            <span class="status-dot"></span>
+            <span id="car-eyebrow">PBR REAL-TIME VIEWPORT · ACES FILMIC · 1 / 2</span>
+          </div>
+          <h1>
+            <span id="car-title">911 GT3 RS</span>
+            <span class="badge" id="car-badge">992 WEISSACH</span>
+          </h1>
+          <p class="specs-strip" id="car-specs">
+            <span>4.0L FLAT-6 NA</span>
+            <span class="sep">/</span>
+            <span>525 PS</span>
+            <span class="sep">/</span>
+            <span>9,000 RPM</span>
+            <span class="sep">/</span>
+            <span>860 KG DOWNFORCE</span>
+          </p>
+        </div>
+      </header>
+
+      <!-- Side Left / Right Showroom Car Switcher Buttons -->
+      <button class="car-nav-btn car-nav-left" id="btn-prev-car" aria-label="Previous car" title="Previous car (←)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <button class="car-nav-btn car-nav-right" id="btn-next-car" aria-label="Next car" title="Next car (→)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+
+      <!-- Top-right minimal viewport telemetry & controls -->
+      <aside class="hud-top-right">
+        <div class="top-right-row">
+          <div class="telemetry-pill" id="fps-counter">60 FPS</div>
+          <button class="explode-btn desktop-only-inline" id="btn-explode-desktop" title="Expand engine & internals (E)">
+            <span class="explode-icon">✦</span>
+            <span class="explode-btn-label">Explode Internals</span>
+            <span class="key-hint">E</span>
+          </button>
+          <button class="icon-btn" id="btn-autorotate" title="Toggle cinematic orbit (Space)">
+            <span class="btn-dot"></span>
+            <span class="btn-label-full">Auto Orbit</span>
+            <span class="btn-label-short">Orbit</span>
+          </button>
+          <button class="icon-btn" id="btn-hud-toggle" title="Hide UI (H)">
+            <span class="btn-label-full">Clean View</span>
+            <span class="btn-label-short">Hide</span>
+          </button>
+        </div>
+
+        <!-- Desktop precision scrub slider for exploded separation -->
+        <div class="explode-slider-panel desktop-only-flex" id="explode-slider-panel">
+          <span class="slider-label">SEPARATION</span>
+          <input
+            type="range"
+            class="explode-slider-input"
+            id="explode-slider"
+            min="0"
+            max="100"
+            value="0"
+            aria-label="Exploded view separation percentage"
+          />
+          <span class="slider-value explode-pct-label" id="explode-pct">0%</span>
+        </div>
+      </aside>
+
+      <!-- Bottom-center cinematic camera preset dock (+ mobile thumb-zone explode bar) -->
+      <nav class="camera-dock" aria-label="Cinematic camera presets">
+        <div class="dock-header">
+          <span class="dock-title" id="active-camera-label">HERO 3/4</span>
+          <span class="dock-subtitle" id="active-camera-desc">Low-angle studio showcase</span>
+        </div>
+
+        <!-- Mobile-only thumb-zone explode toggle + separation slider (zero top-bar overlap!) -->
+        <div class="mobile-explode-bar">
+          <button class="explode-btn" id="btn-explode-mobile" title="Expand engine & internals (E)">
+            <span class="explode-icon">✦</span>
+            <span class="explode-btn-label">Explode</span>
+          </button>
+          <div class="mobile-slider-wrap">
+            <input
+              type="range"
+              class="explode-slider-input"
+              id="explode-slider-mobile"
+              min="0"
+              max="100"
+              value="0"
+              aria-label="Exploded view separation percentage"
+            />
+            <span class="slider-value explode-pct-label">0%</span>
+          </div>
+        </div>
+
+        <div class="preset-row" id="camera-presets">
+          <button class="preset-btn active" data-preset="hero">
+            <span class="key-hint">1</span>
+            <span class="preset-name">Hero</span>
+          </button>
+          <button class="preset-btn" data-preset="aero">
+            <span class="key-hint">2</span>
+            <span class="preset-name">Aero</span>
+          </button>
+          <button class="preset-btn" data-preset="wheel">
+            <span class="key-hint">3</span>
+            <span class="preset-name">Wheel</span>
+          </button>
+          <button class="preset-btn" data-preset="top">
+            <span class="key-hint">4</span>
+            <span class="preset-name">Top</span>
+          </button>
+          <button class="preset-btn" data-preset="rear">
+            <span class="key-hint">5</span>
+            <span class="preset-name">Rear</span>
+          </button>
+          <button class="preset-btn" data-preset="front">
+            <span class="key-hint">6</span>
+            <span class="preset-name">Front</span>
+          </button>
+          <button class="preset-btn" data-preset="engine">
+            <span class="key-hint">7</span>
+            <span class="preset-name">Engine</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Bottom-left subtle controls legend (desktop only) -->
+      <footer class="controls-hint">
+        <span><kbd>←/→</kbd> Switch Car</span>
+        <span><kbd>Drag</kbd> Orbit</span>
+        <span><kbd>1-7</kbd> Cameras</span>
+        <span><kbd>E</kbd> Explode</span>
+        <span><kbd>Space</kbd> Orbit</span>
+        <span><kbd>H</kbd> UI</span>
+      </footer>
+
+      <!-- Floating restore button when Clean View is active -->
+      <button class="restore-hud-btn hidden" id="btn-restore-hud">Show Controls</button>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
