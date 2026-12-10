@@ -80,9 +80,11 @@ export function createExplodeController({ bodyParts, wheelCorners, aeroParts, in
 
   return {
     setTarget(val) {
+      if (!Number.isFinite(val)) return;
       target = Math.max(0, Math.min(1, val));
     },
     setImmediate(val) {
+      if (!Number.isFinite(val)) return;
       current = Math.max(0, Math.min(1, val));
       target = current;
       applyFactor(current);

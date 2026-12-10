@@ -156,8 +156,8 @@ export function createCameraRig(camera, domElement, onPresetChange) {
   controls.update();
 
   const goToPreset = (presetKey, immediate = false) => {
+    if (typeof presetKey !== 'string' || !Object.hasOwn(CAMERA_PRESETS, presetKey)) return;
     const preset = CAMERA_PRESETS[presetKey];
-    if (!preset) return;
 
     currentPresetId = preset.id;
     currentBaseFov = preset.fov;

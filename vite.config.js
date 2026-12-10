@@ -1,9 +1,67 @@
 import { defineConfig } from 'vite';
 
+const PRODUCTION_CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'"
+].join('; ');
+
+const DEV_CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob:",
+  "connect-src 'self' ws://127.0.0.1:5173 http://127.0.0.1:5173",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'"
+].join('; ');
+
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Cross-Origin-Opener-Policy': 'same-origin'
+};
+
+function productionCspMetaPlugin() {
+  return {
+    name: 'inject-production-csp-meta',
+    apply: 'build',
+    transformIndexHtml(html) {
+      const metaTag = `    <meta http-equiv="Content-Security-Policy" content="${PRODUCTION_CSP}" />`;
+      return html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n${metaTag}`);
+    }
+  };
+}
+
 export default defineConfig({
   base: '/webgl-porsche-gt3-rs/',
+  plugins: [productionCspMetaPlugin()],
   server: {
     host: '127.0.0.1',
-    port: 5173
+    port: 5173,
+    fs: {
+      strict: true
+    },
+    headers: {
+      ...SECURITY_HEADERS,
+      'Content-Security-Policy': DEV_CSP
+    }
+  },
+  preview: {
+    host: '127.0.0.1',
+    headers: {
+      ...SECURITY_HEADERS,
+      'Content-Security-Policy': PRODUCTION_CSP
+    }
   }
 });

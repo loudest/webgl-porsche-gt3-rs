@@ -81,6 +81,11 @@ const SHOWROOM_CATALOG = [
 
 function init() {
   const canvas = document.getElementById('viewport');
+  if (!canvas) return;
+
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+  });
 
   // 1. High-precision WebGL2 Renderer with ACES Filmic Tone Mapping
   const renderer = new THREE.WebGLRenderer({
@@ -294,8 +299,8 @@ function init() {
     applyCarThemeAndHUD(inCar, activeIndex);
   };
 
-  prevCarBtn.addEventListener('click', () => switchCar(-1));
-  nextCarBtn.addEventListener('click', () => switchCar(1));
+  if (prevCarBtn) prevCarBtn.addEventListener('click', () => switchCar(-1));
+  if (nextCarBtn) nextCarBtn.addEventListener('click', () => switchCar(1));
 
   const setExplodedState = (shouldExplode, autoFrameCamera = true) => {
     const car = getActiveCar();
@@ -315,7 +320,9 @@ function init() {
 
   explodeSliders.forEach((slider) => {
     slider.addEventListener('input', (e) => {
-      const val = parseFloat(e.target.value) / 100;
+      const raw = Number.parseFloat(e.target.value);
+      if (!Number.isFinite(raw)) return;
+      const val = Math.min(1, Math.max(0, raw / 100));
       const car = getActiveCar();
       car.explodeCtrl.setImmediate(val);
       syncExplodeUI(val);
@@ -336,17 +343,17 @@ function init() {
   const toggleAutoRotate = () => {
     autoRotate = !autoRotate;
     cameraRig.setAutoRotate(autoRotate);
-    autoRotateBtn.classList.toggle('active', autoRotate);
+    if (autoRotateBtn) autoRotateBtn.classList.toggle('active', autoRotate);
   };
 
-  autoRotateBtn.addEventListener('click', toggleAutoRotate);
+  if (autoRotateBtn) autoRotateBtn.addEventListener('click', toggleAutoRotate);
 
   const toggleHud = () => {
     const hidden = document.body.classList.toggle('hud-hidden');
-    restoreHudBtn.classList.toggle('hidden', !hidden);
+    if (restoreHudBtn) restoreHudBtn.classList.toggle('hidden', !hidden);
   };
-  hudToggleBtn.addEventListener('click', toggleHud);
-  restoreHudBtn.addEventListener('click', toggleHud);
+  if (hudToggleBtn) hudToggleBtn.addEventListener('click', toggleHud);
+  if (restoreHudBtn) restoreHudBtn.addEventListener('click', toggleHud);
 
   // Keyboard shortcuts: Left/Right switch car, 1-7 cameras, E explode, Space auto-orbit, H clean view, R reset
   const presetOrder = ['hero', 'aero', 'wheel', 'top', 'rear', 'front', 'engine'];
@@ -387,21 +394,23 @@ function init() {
     }
   });
 
-  // Debug / inspection hooks
-  window.__gt3rs = {
-    goToPreset: (key, immediate = false) => cameraRig.goToPreset(key, immediate),
-    switchCar,
-    setExploded: (state, immediate = false) => {
-      const car = getActiveCar();
-      if (immediate) {
-        car.explodeCtrl.setImmediate(state ? 1 : 0);
-        syncExplodeUI(state ? 1 : 0);
-      } else {
-        setExplodedState(state, true);
-      }
-    },
-    toggleAutoRotate
-  };
+  // Debug / inspection hooks (development builds only)
+  if (import.meta.env.DEV) {
+    window.__gt3rs = {
+      goToPreset: (key, immediate = false) => cameraRig.goToPreset(key, immediate),
+      switchCar,
+      setExploded: (state, immediate = false) => {
+        const car = getActiveCar();
+        if (immediate) {
+          car.explodeCtrl.setImmediate(state ? 1 : 0);
+          syncExplodeUI(state ? 1 : 0);
+        } else {
+          setExplodedState(state, true);
+        }
+      },
+      toggleAutoRotate
+    };
+  }
 
   // Resize & iOS orientation-change handling
   const handleResize = () => {
