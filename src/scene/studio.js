@@ -163,6 +163,10 @@ function buildStudioEnvironmentMap(renderer) {
   envScene.add(bounceFloor);
 
   const envRT = pmrem.fromScene(envScene, 0.025);
+  envScene.traverse((obj) => {
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) obj.material.dispose();
+  });
   pmrem.dispose();
   return envRT.texture;
 }

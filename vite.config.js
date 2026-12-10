@@ -7,10 +7,16 @@ const PRODUCTION_CSP = [
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
   "connect-src 'self'",
+  "manifest-src 'self'",
+  "media-src 'none'",
+  "worker-src 'none'",
+  "frame-src 'none'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'none'"
 ].join('; ');
+
+const PRODUCTION_HTTP_CSP = `${PRODUCTION_CSP}; frame-ancestors 'none'`;
 
 const DEV_CSP = [
   "default-src 'self'",
@@ -19,9 +25,14 @@ const DEV_CSP = [
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
   "connect-src 'self' ws://127.0.0.1:5173 http://127.0.0.1:5173",
+  "manifest-src 'self'",
+  "media-src 'none'",
+  "worker-src 'none'",
+  "frame-src 'none'",
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'none'"
+  "form-action 'none'",
+  "frame-ancestors 'none'"
 ].join('; ');
 
 const SECURITY_HEADERS = {
@@ -61,7 +72,7 @@ export default defineConfig({
     host: '127.0.0.1',
     headers: {
       ...SECURITY_HEADERS,
-      'Content-Security-Policy': PRODUCTION_CSP
+      'Content-Security-Policy': PRODUCTION_HTTP_CSP
     }
   }
 });

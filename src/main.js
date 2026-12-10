@@ -395,7 +395,7 @@ function init() {
   });
 
   // Debug / inspection hooks (development builds only)
-  if (import.meta.env.DEV) {
+  if (import.meta.env?.DEV) {
     window.__gt3rs = {
       goToPreset: (key, immediate = false) => cameraRig.goToPreset(key, immediate),
       switchCar,
