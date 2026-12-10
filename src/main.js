@@ -243,9 +243,19 @@ function init() {
       carEyebrowEl.textContent = `PBR REAL-TIME VIEWPORT · ACES FILMIC · ${idx + 1} / ${cars.length}`;
     }
     if (carSpecsEl) {
-      carSpecsEl.innerHTML = car.specs
-        .map((s) => `<span>${s}</span>`)
-        .join('<span class="sep">/</span>');
+      const nodes = [];
+      car.specs.forEach((s, i) => {
+        if (i > 0) {
+          const sep = document.createElement('span');
+          sep.className = 'sep';
+          sep.textContent = '/';
+          nodes.push(sep);
+        }
+        const item = document.createElement('span');
+        item.textContent = s;
+        nodes.push(item);
+      });
+      carSpecsEl.replaceChildren(...nodes);
     }
 
     syncExplodeUI(car.explodeCtrl.getValue());
