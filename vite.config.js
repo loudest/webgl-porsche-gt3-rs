@@ -43,6 +43,18 @@ const SECURITY_HEADERS = {
   'Cross-Origin-Opener-Policy': 'same-origin'
 };
 
+function stripImportMapPlugin() {
+  return {
+    name: 'strip-fallback-importmap',
+    transformIndexHtml(html) {
+      return html.replace(
+        /\s*<!--[^>]*importmap[^>]*-->\s*<script type="importmap">[\s\S]*?<\/script>/i,
+        ''
+      );
+    }
+  };
+}
+
 function productionCspMetaPlugin() {
   return {
     name: 'inject-production-csp-meta',
@@ -56,7 +68,7 @@ function productionCspMetaPlugin() {
 
 export default defineConfig({
   base: '/webgl-porsche-gt3-rs/',
-  plugins: [productionCspMetaPlugin()],
+  plugins: [stripImportMapPlugin(), productionCspMetaPlugin()],
   server: {
     host: '127.0.0.1',
     port: 5173,

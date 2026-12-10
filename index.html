@@ -25,6 +25,30 @@
       referrerpolicy="no-referrer"
     />
     <link rel="stylesheet" href="./src/style.css" />
+    <!-- SRI-pinned fallback importmap for direct static hosting; stripped automatically by Vite -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
+          "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
+        },
+        "integrity": {
+          "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.core.js": "sha384-gJN+0/sjgafSBd8VGFwNZmLffdxHYB9basxDhZKjxH7PqUizoWy+ZFIAWfknJpsS",
+          "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js": "sha384-jSE70HgY49pvjJTRC7wZjn6JUajBcRHT3XSUEIeBqOuHlY8AzkDEjQ1Ortuqy9gh",
+          "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/controls/OrbitControls.js": "sha384-c9YLmewZHOfGIW5NdQaKmSG/Usm1hVeJrvQBagK3ye/U76jh7/1HAse4iFmmi+HK",
+          "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/postprocessing/EffectComposer.js": "sha384-azN77YUWQDd0fbslIyYx9pLyHuK5IMdGaVI4r11kYkU1Z0YM0NkiC+SxZp9rgvMa",
+          "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/postprocessing/MaskPass.js": "sha384-SDM80tiGflO8UDV/QzR/mASjcc/+wF7KfRVFNHJUIPcTctwoPI8GoWVTlccZw7V4",
+          "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/postprocessing/OutputPass.js": "sha384-pAQ55aG4oXjA92n2goVLMWU14Ik/bNUs29MfxOM6meGyGzTJoFm7WxEU0D0SqsNI",
+          "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/postprocessing/Pass.js": "sha384-gSqIFh8vMmp1veyOysIS3KPVUl/A5JPefYvW4b89OeYeW0bwkrjN7qcC1h0XJK/K",
+          "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/postprocessing/RenderPass.js": "sha384-JBzMcXwTgF2e9tw3AU4+jg+nVDdl7hTHlT0C5qZVa/1DUUe/KIm4L3e2jorIH28/",
+          "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/postprocessing/ShaderPass.js": "sha384-zetU6HhR/vTtgSvnS9DE+GQPZhVT/ZOSLa/1+DSM6rkM9hvBgQWr9bCEosZt93ch",
+          "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/postprocessing/UnrealBloomPass.js": "sha384-At7PnLp7zYyGWpYZ4nh6qHHmxNMu815uKgo7au6rAC6bmx9sGNGvZVTARJO5YE6u",
+          "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/shaders/CopyShader.js": "sha384-kzVlcj2amFaRNIWZ5zE0PmIN+QTNWWvrgKk31S8N/7w0nf7Qq3xqxHRLbD2UPPSl",
+          "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/shaders/LuminosityHighPassShader.js": "sha384-a6qrIDfNt1Ss7Z4VtgMalz9gq8H/Up3lSSf1Agc4HRaDMvNd9eP9k7DckAv5JxQF",
+          "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/shaders/OutputShader.js": "sha384-CdpJL3xlIkjJQAbzgyazSoOx+/oBcwUCsBVSU25SKy8/PEdYEn24U+4mnmx3R4YX"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="app">
