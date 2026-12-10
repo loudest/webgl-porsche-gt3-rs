@@ -412,18 +412,67 @@ function init() {
     };
   }
 
-  // Resize & iOS orientation-change handling
-  const handleResize = () => {
+  // Prevent mobile browser pinch-to-zoom, double-tap zoom, and window overscroll push
+  const preventGesture = (e) => e.preventDefault();
+  document.addEventListener('gesturestart', preventGesture, { passive: false });
+  document.addEventListener('gesturechange', preventGesture, { passive: false });
+  document.addEventListener('gestureend', preventGesture, { passive: false });
+
+  document.addEventListener(
+    'touchmove',
+    (e) => {
+      if (e.target === canvas) return;
+      if (e.touches.length > 1) {
+        e.preventDefault();
+        return;
+      }
+      if (!e.target?.closest?.('.preset-row, .explode-slider-input')) {
+        e.preventDefault();
+      }
+    },
+    { passive: false }
+  );
+
+  let lastTouchEnd = 0;
+  document.addEventListener(
+    'touchend',
+    (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300 && !e.target?.closest?.('button, input')) {
+        e.preventDefault();
+      }
+      lastTouchEnd = now;
+    },
+    { passive: false }
+  );
+
+  // Resize & mobile viewport lock handling (ignore mobile URL-bar height jitter)
+  const isCoarsePointer = () => window.matchMedia?.('(pointer: coarse)')?.matches ?? false;
+  let lastViewportW = window.innerWidth;
+  let lastViewportH = window.innerHeight;
+
+  const handleResize = (force = false) => {
     const w = window.innerWidth;
     const h = window.innerHeight;
+    if (!force && isCoarsePointer() && w === lastViewportW && Math.abs(h - lastViewportH) < 160) {
+      return;
+    }
+    lastViewportW = w;
+    lastViewportH = h;
     camera.aspect = w / h;
     cameraRig.onAspectChange(camera.aspect);
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
     onResize(w, h);
+    if (isCoarsePointer()) window.scrollTo(0, 0);
   };
-  window.addEventListener('resize', handleResize);
-  window.addEventListener('orientationchange', () => setTimeout(handleResize, 120));
+  window.addEventListener('resize', () => handleResize(false));
+  window.addEventListener('orientationchange', () => setTimeout(() => handleResize(true), 120));
+  window.addEventListener('scroll', () => {
+    if (isCoarsePointer() && (window.scrollX !== 0 || window.scrollY !== 0)) {
+      window.scrollTo(0, 0);
+    }
+  });
 
   // Initialize HUD theme for first car
   applyCarThemeAndHUD(cars[0], 0);
